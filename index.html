@@ -150,6 +150,8 @@ h1,h2,h3{font-family:var(--hf);font-weight:var(--hw);line-height:1.22;margin:0;l
 }
 @keyframes pop{0%{transform:translateY(-90px) scale(.92);opacity:0}55%{transform:translateY(5px) scale(1.06,.92);opacity:1}78%{transform:translateY(-3px) scale(.98,1.03)}100%{transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
+.fx-badge{position:absolute;left:50%;top:4%;background:var(--ink);color:#fff;font:700 clamp(20px,3vw,30px)/1 var(--bf);padding:12px 24px;border-radius:99px;box-shadow:0 8px 22px rgba(43,36,32,.25);pointer-events:none;white-space:nowrap;z-index:2}
+#art svg{overflow:visible}
 .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .55s cubic-bezier(.25,.8,.35,1)}
 .ring{transform-box:fill-box;transform-origin:center;animation:spin 12s linear infinite}
 @media (prefers-reduced-motion:reduce){.pop,.ring{animation:none}}
@@ -451,7 +453,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- defaults ---------- */
 const DEF={
- pin:'0000',lang:'ko',idle:90,maxReview:80,
+ pin:'0000',lang:'ko',idle:90,fx:'full',maxReview:80,
  store:{nameKo:'라 미아 에스타떼',nameEn:'La Mia Estate',city:'부산 · Busan',footer:'나의 여름, 한 스쿱의 행복',logo:null},
  flavors:[
   {id:'pistacchio',ko:'피스타치오',en:'Pistachio',it:'Pistacchio',zh:'开心果',ja:'ピスタチオ',color:'#a8c47a',pattern:'dots',pcolor:'#6b8a3a'},
@@ -648,20 +650,20 @@ function toppings(m,pos,types){
  const targets=pair?pos:[topS];
  let back='',front='';
  if(types.has('wafer')){const x=A.cx+A.r*.4,y=A.cy-A.r*.5;
-  back+=`<g transform="rotate(24 ${f(x)} ${f(y)})"><rect x="${f(x-8)}" y="${f(y-80)}" width="16" height="86" rx="8" fill="#EEC27E" stroke="#B57A36" stroke-width="1.6"/>${[1,2,3,4,5].map(k=>`<path d="M${f(x-8)} ${f(y-76+k*14)}l16-8" stroke="#C98A42" stroke-width="1.8"/>`).join('')}<rect x="${f(x-4)}" y="${f(y-76)}" width="3" height="78" rx="1.5" fill="#FCE3B6" opacity=".7"/></g>`}
- if(types.has('sauce'))targets.forEach(([cx,cy,r])=>{
+  back+=`<g data-tt="wafer"><g transform="rotate(24 ${f(x)} ${f(y)})"><rect x="${f(x-8)}" y="${f(y-80)}" width="16" height="86" rx="8" fill="#EEC27E" stroke="#B57A36" stroke-width="1.6"/>${[1,2,3,4,5].map(k=>`<path d="M${f(x-8)} ${f(y-76+k*14)}l16-8" stroke="#C98A42" stroke-width="1.8"/>`).join('')}<rect x="${f(x-4)}" y="${f(y-76)}" width="3" height="78" rx="1.5" fill="#FCE3B6" opacity=".7"/></g></g>`}
+ if(types.has('sauce')){front+='<g data-tt="sauce">';targets.forEach(([cx,cy,r])=>{
   const y0=cy+r*.12,yy=y0-r*.47,x1=cx-r*.88,x2=cx+r*.88;
   const xs=[.88,.6,.3,0,-.3,-.6,-.88],dr=[.22,.06,.3,.08,.2,.05];
   let d=`M${f(x1)} ${f(yy)}A${f(r)} ${f(r*.98)} 0 0 1 ${f(x2)} ${f(yy)}`;
   for(let i=0;i<6;i++)d+=`Q${f(cx+(xs[i]+xs[i+1])/2*r)} ${f(yy+dr[i]*r*1.6)} ${f(cx+xs[i+1]*r)} ${f(yy)}`;
-  front+=`<path d="${d}Z" fill="#5B3424" stroke="#3E2217" stroke-width="1.3"/><ellipse cx="${f(cx-r*.3)}" cy="${f(cy-r*.68)}" rx="${f(r*.15)}" ry="${f(r*.05)}" fill="#fff" opacity=".4"/>`});
- if(types.has('sprinkles'))targets.forEach(([cx,cy,r])=>SPR.forEach(([a,b,rot],i)=>{const x=cx+a*r,y=cy+b*r;front+=`<rect x="${f(x-r*.075)}" y="${f(y-r*.024)}" width="${f(r*.15)}" height="${f(r*.048)}" rx="${f(r*.024)}" fill="${SPRC[i%SPRC.length]}" stroke="rgba(0,0,0,.12)" stroke-width=".6" transform="rotate(${rot} ${f(x)} ${f(y)})"/>`}));
- if(types.has('nuts'))targets.forEach(([cx,cy,r])=>NUT.forEach(([a,b],i)=>{const x=cx+a*r,y=cy+b*r,s=r*.065;front+=`<polygon points="${[[-1,-.3],[-.3,-1],[.7,-.6],[1,.3],[.2,1],[-.8,.6]].map(p=>f(x+p[0]*s)+','+f(y+p[1]*s)).join(' ')}" fill="#C99257" stroke="#8A5E31" stroke-width="1" transform="rotate(${i*50} ${f(x)} ${f(y)})"/>`}));
+  front+=`<path d="${d}Z" fill="#5B3424" stroke="#3E2217" stroke-width="1.3"/><ellipse cx="${f(cx-r*.3)}" cy="${f(cy-r*.68)}" rx="${f(r*.15)}" ry="${f(r*.05)}" fill="#fff" opacity=".4"/>`});front+='</g>'}
+ if(types.has('sprinkles')){front+='<g data-tt="sprinkles">';targets.forEach(([cx,cy,r])=>SPR.forEach(([a,b,rot],i)=>{const x=cx+a*r,y=cy+b*r;front+=`<g><rect x="${f(x-r*.075)}" y="${f(y-r*.024)}" width="${f(r*.15)}" height="${f(r*.048)}" rx="${f(r*.024)}" fill="${SPRC[i%SPRC.length]}" stroke="rgba(0,0,0,.12)" stroke-width=".6" transform="rotate(${rot} ${f(x)} ${f(y)})"/></g>`}));front+='</g>'}
+ if(types.has('nuts')){front+='<g data-tt="nuts">';targets.forEach(([cx,cy,r])=>NUT.forEach(([a,b],i)=>{const x=cx+a*r,y=cy+b*r,s=r*.065;front+=`<g><polygon points="${[[-1,-.3],[-.3,-1],[.7,-.6],[1,.3],[.2,1],[-.8,.6]].map(p=>f(x+p[0]*s)+','+f(y+p[1]*s)).join(' ')}" fill="#C99257" stroke="#8A5E31" stroke-width="1" transform="rotate(${i*50} ${f(x)} ${f(y)})"/></g>`}));front+='</g>'}
  const hasC=types.has('cherry');
  if(types.has('mint')){const x=A.cx-(hasC?16:0),y=At-2;
-  front+=`<ellipse cx="${f(x-9)}" cy="${f(y-3)}" rx="14" ry="6.5" transform="rotate(-30 ${f(x-9)} ${f(y-3)})" fill="#7DAA62" stroke="#4E7A3A" stroke-width="1.3"/><ellipse cx="${f(x+8)}" cy="${f(y-5)}" rx="13" ry="6" transform="rotate(28 ${f(x+8)} ${f(y-5)})" fill="#8FBB72" stroke="#4E7A3A" stroke-width="1.3"/><path d="M${f(x-19)} ${f(y+2)}l18-9M${f(x)} ${f(y-1)}l16-9" stroke="#4E7A3A" stroke-width="1"/>`}
+  front+=`<g data-tt="mint"><ellipse cx="${f(x-9)}" cy="${f(y-3)}" rx="14" ry="6.5" transform="rotate(-30 ${f(x-9)} ${f(y-3)})" fill="#7DAA62" stroke="#4E7A3A" stroke-width="1.3"/><ellipse cx="${f(x+8)}" cy="${f(y-5)}" rx="13" ry="6" transform="rotate(28 ${f(x+8)} ${f(y-5)})" fill="#8FBB72" stroke="#4E7A3A" stroke-width="1.3"/><path d="M${f(x-19)} ${f(y+2)}l18-9M${f(x)} ${f(y-1)}l16-9" stroke="#4E7A3A" stroke-width="1"/></g>`}
  if(hasC){const x=A.cx+(types.has('mint')?8:0),y=At-8;
-  front+=`<path d="M${f(x)} ${f(y-10)}q3-18 17-25" stroke="#5C7A35" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="13" fill="#C92F45" stroke="#8E1A2C" stroke-width="1.6"/><ellipse cx="${f(x-4.5)}" cy="${f(y-5)}" rx="4" ry="2.5" fill="#fff" opacity=".75"/>`}
+  front+=`<g data-tt="cherry"><path d="M${f(x)} ${f(y-10)}q3-18 17-25" stroke="#5C7A35" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="${f(x)}" cy="${f(y)}" r="13" fill="#C92F45" stroke="#8E1A2C" stroke-width="1.6"/><ellipse cx="${f(x-4.5)}" cy="${f(y-5)}" rx="4" ry="2.5" fill="#fff" opacity=".75"/></g>`}
  return [back,front];
 }
 function drawSVG(m,o={}){
@@ -673,7 +675,7 @@ function drawSVG(m,o={}){
  pos.forEach(([cx,cy,r],i)=>{
   const fl=m.scoops[i],s=scoopG(cx,cy,r,fl);defs+=s.defs;
   const sib=pos.filter(p=>p[1]===cy).length>1,lx=sib?cx+(cx<150?-.16:.16)*r:cx;
-  if(fl){if(o.labels!==false)lab+=label(cx,cy,r,nm(fl,L),sc(fl.color),sib?1.22:1.6,lx)}
+  if(fl){if(o.labels!==false)lab+=`<g data-l="${i}">${label(cx,cy,r,nm(fl,L),sc(fl.color),sib?1.22:1.6,lx)}</g>`}
   else lab+=`<text x="${f(lx)}" y="${f(cy-r*.2)}" text-anchor="middle" dominant-baseline="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="600" font-size="${f(r*.55)}" fill="#B5AAA0">${i+1}</text>`;
   const ring=o.interactive&&i===o.cur?`<circle class="ring" cx="${cx}" cy="${f(cy-r*.3)}" r="${f(r*1.07)}" fill="none" stroke="#2B2420" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round"/>`:'';
   sco+=`<g data-i="${i}"${o.pop===i?' class="pop"':''}>${ring}${s.g}</g>`;
@@ -853,7 +855,7 @@ function isBad(s){const t=norm(s);return S.banned.split(/[,\n]/).map(norm).filte
 
 /* ---------- state & navigation ---------- */
 let st,cur='s-start';
-function resetState(){st={vessel:null,count:0,scoops:[],cur:0,tops:[],tab:'fl',name:'',nick:'',review:'',savedId:null,pop:-1}}
+function resetState(){st={vessel:null,count:0,scoops:[],cur:0,tops:[],tab:'fl',name:'',nick:'',review:'',savedId:null,pop:-1,ev:null}}
 resetState();
 const flv=id=>S.flavors.find(x=>x.id===id)||null;
 const tpv=id=>S.toppings.find(x=>x.id===id&&x.on)||null;
@@ -903,7 +905,8 @@ $('#countCh').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;cons
 function renderBuild(){
  st.scoops=st.scoops.map(id=>flv(id)?id:null);
  const m=model();
- $('#art').innerHTML=drawSVG(m,{interactive:true,cur:st.cur,pop:st.pop});st.pop=-1;
+ $('#art').innerHTML=drawSVG(m,{interactive:true,cur:st.cur});
+ if(st.ev){const ev=st.ev;st.ev=null;runFx(ev)}
  $('#slots').innerHTML=m.scoops.map((fl,i)=>`<button class="slot${i===st.cur?' cur':''}" data-slot="${i}"><i style="${fl?`background:${sc(fl.color)};border:2px solid ${shade(sc(fl.color),-.3)}`:''}"></i>${i+1}. ${fl?esc(nm(fl)):esc(T('empty'))}</button>`).join('');
  document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
  if(st.tab==='fl'){
@@ -924,21 +927,98 @@ $('#slots').onclick=e=>{const b=e.target.closest('[data-slot]');if(!b)return;st.
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;st.tab=b.dataset.tab;renderBuild()};
 $('#bGrid').onclick=e=>{
  const fb=e.target.closest('[data-f]'),tb=e.target.closest('[data-tp]');
- if(fb){const fl=flv(fb.dataset.f);if(!fl||fl.soldOut)return;st.scoops[st.cur]=fl.id;st.pop=st.cur;
+ if(fb){const fl=flv(fb.dataset.f);if(!fl||fl.soldOut)return;const was=!st.scoops.includes(null);st.scoops[st.cur]=fl.id;st.ev={pop:st.cur,celebrate:!was&&!st.scoops.includes(null)};
   const nx=st.scoops.findIndex((v,i)=>v===null&&i>st.cur),any=st.scoops.indexOf(null);
   if(nx>=0)st.cur=nx;else if(any>=0)st.cur=any;
   renderBuild()}
- else if(tb){const id=tb.dataset.tp;if(st.tops.includes(id))st.tops=st.tops.filter(x=>x!==id);else{if(st.tops.length>=3){toast(T('top_max'));return}st.tops.push(id)}renderBuild()}
+ else if(tb){const id=tb.dataset.tp;if(st.tops.includes(id))st.tops=st.tops.filter(x=>x!==id);else{if(st.tops.length>=3){toast(T('top_max'));return}st.tops.push(id);const tp=tpv(id);if(tp)st.ev={pop:-1,tpop:tp.type}}renderBuild()}
 };
 $('#randBtn').onclick=()=>{
  const av=S.flavors.filter(x=>!x.soldOut);if(!av.length)return;
  const sh=[...av].sort(()=>Math.random()-.5);
  st.scoops=st.scoops.map((_,i)=>sh[i%sh.length].id);
  const tops=S.toppings.filter(t=>t.on);st.tops=Math.random()<.6&&tops.length?[tops[Math.floor(Math.random()*tops.length)].id]:[];
- st.cur=0;st.pop=0;renderBuild();
+ st.cur=0;const t0=st.tops.length?tpv(st.tops[0]):null;st.ev={popAll:true,tpop:t0&&t0.type,celebrate:true};renderBuild();
 };
 $('#clearBtn').onclick=()=>{st.scoops=st.scoops.map(()=>null);st.tops=[];st.cur=0;renderBuild()};
 $('#buildNext').onclick=()=>{if(st.scoops.includes(null)){toast(T('need_all'));return}show('s-write')};
+
+/* ---------- build-screen motion effects ---------- */
+const FXN={ko:'완성!',en:'Ready!',it:'Pronto!',zh:'完成！',ja:'完成！'};
+const fxLevel=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'off':(S.fx||'full');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function partKinds(fl){
+ const by={fragola:['berry','berry','drop'],pistacchio:['nut:#9BB86A','nut:#7E9A52'],nocciola:['nut:#C99257','nut:#A8743F'],cioccolato:['chip:#4A2C1E','chip:#6B4430'],
+  stracciatella:['chip:#3A2418','drop'],tiramisu:['chip:#5A3A28','dust'],vaniglia:['spark','drop'],limone:['drop','spark'],mango:['drop','drop:#F7C54A'],yogurt:['drop','drop:#9C4A7A']}[fl.id];
+ if(by)return by;
+ if(fl.pattern==='chips')return['chip:'+sc(fl.pcolor),'drop'];
+ if(fl.pattern==='dots')return['drop:'+sc(fl.pcolor),'drop'];
+ return['drop','spark'];
+}
+function partSVG(k,fl){
+ const [t,c0]=k.split(':'),c=c0||sc(fl.color),r=Math.round(rnd(0,360));
+ if(t==='berry')return `<g transform="rotate(${r}) scale(1.5)"><path d="M0 -5C4 -5 5 -1 3 3C2 5 -2 5 -3 3C-5 -1 -4 -5 0 -5Z" fill="#D94A5C"/><path d="M-2.5 -5L0 -7.5L2.5 -5Z" fill="#5C8A3A"/><circle cx="-1" cy="-1" r=".6" fill="#FCE3B6"/><circle cx="1.4" cy="1" r=".6" fill="#FCE3B6"/></g>`;
+ if(t==='nut')return `<polygon transform="rotate(${r})" points="-5,-1.5 -1.5,-5 3.5,-3 5,1.5 1,5 -4,3" fill="${c}" stroke="${shade(c,-.3)}" stroke-width=".8"/>`;
+ if(t==='chip')return `<rect transform="rotate(${r})" x="-3.5" y="-2.2" width="7" height="4.4" rx="1.2" fill="${c}"/>`;
+ if(t==='dust')return `<circle r="2.4" fill="#6B4430" opacity=".8"/>`;
+ if(t==='spark')return `<path transform="rotate(${r%90})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#E2B654"/>`;
+ return `<circle r="${rnd(3,4.6).toFixed(1)}" fill="${c}" stroke="${shade(c,-.25)}" stroke-width=".8"/>`;
+}
+const anim=(el,kf,o)=>{try{return el.animate(kf,{fill:'backwards',...o})}catch(_){}};
+function fxScoop(svg,i,pos,full,delay=0){
+ const g=svg.querySelector(`[data-i="${i}"]`);if(!g)return;
+ g.style.transformBox='fill-box';g.style.transformOrigin='50% 100%';
+ const KF=[{transform:'translateY(-95px) scale(.9)',opacity:0},{transform:'translateY(-88px) scale(.92)',opacity:1,offset:.1,easing:'cubic-bezier(.55,0,1,.6)'},{transform:'translateY(0) scale(1.13,.85)',opacity:1,offset:.4,easing:'ease-out'},{transform:'scale(.94,1.07)',offset:.58,easing:'ease-in-out'},{transform:'scale(1.04,.97)',offset:.74,easing:'ease-in-out'},{transform:'scale(.99,1.01)',offset:.88},{transform:'none'}];
+ anim(g,KF,{duration:720,delay});
+ const lb=svg.querySelector(`[data-l="${i}"]`);if(lb){lb.style.transformBox='view-box';anim(lb,KF.map(k=>({...k,transform:k.transform.replace(/ ?scale\([^)]*\)/,'')||'none'})),{duration:720,delay})}
+ if(!full)return;
+ const [cx,cy,r]=pos[i];
+ pos.forEach(([,y2],j)=>{if(j!==i&&y2>cy){const o=svg.querySelector(`[data-i="${j}"]`);if(o){o.style.transformBox='fill-box';o.style.transformOrigin='50% 100%';
+  anim(o,[{transform:'none'},{transform:'scale(1.04,.94)',offset:.4},{transform:'none'}],{duration:320,delay:delay+270})}}});
+ const fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('pointer-events','none');svg.appendChild(fx);
+ // spatula
+ const id='sp'+Math.random().toString(36).slice(2,7),top=cy-r*.98;
+ fx.insertAdjacentHTML('beforeend',`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".5" stop-color="#C5CCD3"/><stop offset="1" stop-color="#9AA3AC"/></linearGradient></defs><g class="spat"><g transform="rotate(-16)"><path d="M-42 -3Q-42 -11 -32 -11L28 -9L42 -3L28 3L-32 4Q-42 4 -42 -3Z" fill="url(#${id})" stroke="#7D8790" stroke-width="1.2"/><path d="M-34 -6H24" stroke="#fff" stroke-width="1.4" opacity=".8" stroke-linecap="round"/><rect x="40" y="-5.5" width="24" height="5" rx="2" fill="#AEB6BE" stroke="#7D8790" stroke-width=".8"/><rect x="61" y="-9.5" width="72" height="13" rx="6.5" fill="#2B2420"/><rect x="66" y="-7" width="60" height="3" rx="1.5" fill="#fff" opacity=".18"/></g></g>`);
+ const sp=fx.querySelector('.spat'),T_=(x,y)=>`translate(${f(x)}px,${f(y)}px)`;
+ anim(sp,[{transform:T_(cx+40,top-100),opacity:0},{transform:T_(cx+2,top-91),opacity:1,offset:.068,easing:'cubic-bezier(.55,0,1,.6)'},{transform:T_(cx,top+2),offset:.275,easing:'ease-out'},{transform:T_(cx-17,top+3),offset:.42},{transform:T_(cx+15,top+2),offset:.55},{transform:T_(cx,top),offset:.65},{transform:T_(cx+40,top-30),opacity:1,offset:.78},{transform:T_(cx+190,top-130),opacity:0}],{duration:1050,delay,fill:'both'}).finished?.then(()=>sp.remove(),()=>{});
+ // flavor particles
+ const fl=model().scoops[i];if(!fl)return;const ks=partKinds(fl);
+ for(let k=0;k<9;k++){const a=(-165+k*(150/8)+rnd(-8,8))*Math.PI/180,d=rnd(r*.75,r*1.25),dx=Math.cos(a)*d,dy=Math.sin(a)*d*.9,ox=cx,oy=cy-r*.45;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','g');p.innerHTML=partSVG(ks[k%ks.length],fl);fx.appendChild(p);
+  anim(p,[{transform:T_(ox,oy)+' scale(.3)',opacity:0},{transform:T_(ox+dx*.6,oy+dy*.6)+' scale(1)',opacity:1,offset:.35},{transform:T_(ox+dx,oy+dy)+' scale(1)',opacity:1,offset:.6},{transform:T_(ox+dx*1.15,oy+dy+28)+' scale(.8)',opacity:0}],{duration:rnd(720,900),delay:delay+270,fill:'both',easing:'cubic-bezier(.2,.7,.4,1)'})?.finished?.then(()=>p.remove(),()=>{})}
+}
+function fxTop(svg,type,full){
+ const g=svg.querySelector(`[data-tt="${type}"]`);if(!g)return;
+ const kids=[...g.children];
+ if((type==='sprinkles'||type==='nuts')&&full)kids.forEach((c,k)=>anim(c,[{transform:`translateY(${-70-rnd(0,40)}px)`,opacity:0},{transform:'translateY(3px)',opacity:1,offset:.75},{transform:'none',opacity:1}],{duration:520,delay:k*28+rnd(0,40),easing:'cubic-bezier(.5,0,.8,.6)'}));
+ else if(type==='sauce'){g.style.transformBox='fill-box';g.style.transformOrigin='50% 0';anim(g,[{transform:'translateY(-26px) scaleY(.25)',opacity:0},{transform:'scaleY(1.08)',opacity:1,offset:.6},{transform:'none'}],{duration:650,easing:'ease-out'})}
+ else if(type==='cherry'&&full){g.style.transformBox='fill-box';g.style.transformOrigin='50% 100%';anim(g,[{transform:'translateY(-120px)',opacity:0},{transform:'translateY(0) scale(1.2,.8)',opacity:1,offset:.45},{transform:'translateY(-22px) scale(.95,1.05)',offset:.65},{transform:'translateY(0) scale(1.06,.94)',offset:.82},{transform:'none'}],{duration:800,easing:'ease-in'})}
+ else if(type==='mint'&&full){g.style.transformBox='fill-box';g.style.transformOrigin='50% 100%';anim(g,[{transform:'translate(-20px,-80px) rotate(-35deg)',opacity:0},{transform:'translate(10px,-40px) rotate(20deg)',opacity:1,offset:.4},{transform:'translate(-4px,-10px) rotate(-10deg)',offset:.75},{transform:'none'}],{duration:850,easing:'ease-in-out'})}
+ else anim(g,[{transform:'translateY(-60px)',opacity:0},{transform:'translateY(3px)',opacity:1,offset:.7},{transform:'none'}],{duration:500,easing:'ease-out'});
+}
+function fxCelebrate(art,svg,delay){
+ anim(svg,[{transform:'none'},{transform:'rotate(-3deg)',offset:.2},{transform:'rotate(3deg)',offset:.45},{transform:'rotate(-1.5deg)',offset:.7},{transform:'none'}],{duration:650,delay,easing:'ease-in-out'});
+ svg.style.transformOrigin='50% 95%';
+ const fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('pointer-events','none');svg.appendChild(fx);
+ const cols=['#D9566A','#8FA868','#E2B654','#A47864','#F3B6C2','#7FC4D8','#F7C54A'],T_=(x,y)=>`translate(${f(x)}px,${f(y)}px)`;
+ const n=+svg.getAttribute('viewBox').split(' ')[1]||0;
+ for(let k=0;k<34;k++){const p=document.createElementNS('http://www.w3.org/2000/svg','g'),c=cols[k%cols.length],ox=150+rnd(-20,20),oy=150,dx=rnd(-150,150),dy=rnd(-150,-60),rr=rnd(360,900);
+  p.innerHTML=k%3?`<rect x="-4" y="-2.2" width="8" height="4.4" rx="1" fill="${c}"/>`:`<circle r="3" fill="${c}"/>`;fx.appendChild(p);
+  anim(p,[{transform:T_(ox,oy)+' rotate(0deg)',opacity:0},{transform:T_(ox+dx*.8,oy+dy)+` rotate(${rr*.4}deg)`,opacity:1,offset:.3},{transform:T_(ox+dx*1.15,oy+dy+250)+` rotate(${rr}deg)`,opacity:0}],{duration:rnd(1300,1800),delay:delay+rnd(0,120),fill:'both',easing:'cubic-bezier(.15,.6,.5,1)'})?.finished?.then(()=>p.remove(),()=>{})}
+ const b=document.createElement('div');b.className='fx-badge';b.textContent=FXN[lang]||FXN.en;art.appendChild(b);
+ anim(b,[{transform:'translate(-50%,0) scale(.3)',opacity:0},{transform:'translate(-50%,0) scale(1.15)',opacity:1,offset:.18},{transform:'translate(-50%,0) scale(1)',opacity:1,offset:.28},{transform:'translate(-50%,0) scale(1)',opacity:1,offset:.82},{transform:'translate(-50%,-14px) scale(.95)',opacity:0}],{duration:1900,delay,fill:'both'})?.finished?.then(()=>b.remove(),()=>{});
+}
+function runFx(ev){
+ const L=fxLevel();if(L==='off')return;const full=L==='full';
+ const art=$('#art'),svg=art.querySelector('svg');if(!svg)return;
+ const pos=(POS[st.vessel]||POS.cone)[Math.min(3,Math.max(1,st.count))];
+ let end=0;
+ if(ev.popAll){pos.forEach((_,i)=>fxScoop(svg,i,pos,false,i*170));end=pos.length*170+420}
+ else if(ev.pop>=0){fxScoop(svg,ev.pop,pos,full);end=320}
+ if(ev.tpop)setTimeout(()=>fxTop(svg,ev.tpop,full),ev.popAll?end:0);
+ if(ev.celebrate&&full)fxCelebrate(art,svg,end+120);
+ else if(ev.celebrate)anim(svg,[{transform:'none'},{transform:'scale(1.04)',offset:.4},{transform:'none'}],{duration:450,delay:end});
+}
 
 /* ---------- write ---------- */
 function renderWrite(){
@@ -1148,6 +1228,7 @@ function aSec(){
 <label>관리자 비밀번호 (숫자 4자리)<input type="text" inputmode="numeric" maxlength="4" data-gk="pin" value="${esc(S.pin)}"></label>
 <label>기본 언어<select data-gk="lang">${LANGS.map(([k,v])=>`<option value="${k}"${S.lang===k?' selected':''}>${v}</option>`).join('')}</select></label>
 <label>자동으로 처음 화면 (초, 30~600)<input type="number" min="30" max="600" data-gk="idle" value="${S.idle}"></label>
+<label>화면 효과 (스쿱 올리기)<select data-gk="fx">${[['full','많이: 주걱·재료 튀기·완성 축하'],['light','적게: 스쿱 착지만'],['off','끄기']].map(([k,v])=>`<option value="${k}"${(S.fx||'full')===k?' selected':''}>${v}</option>`).join('')}</select></label>
 <label>후기 최대 글자 수 (30~150)<input type="number" min="30" max="150" data-gk="maxReview" value="${S.maxReview}"></label></div>
 <p class="desc">기본 비밀번호는 0000이에요. 꼭 바꿔 주세요.</p></div>
 <div class="box"><b>금지어 목록</b><p class="desc">쉼표나 줄바꿈으로 구분해요. 띄어쓰기, 숫자, 기호를 섞어 써도 걸러져요.</p><textarea data-gk="banned" rows="6">${esc(S.banned)}</textarea></div>`;
