@@ -675,7 +675,7 @@ function drawSVG(m,o={}){
  pos.forEach(([cx,cy,r],i)=>{
   const fl=m.scoops[i],s=scoopG(cx,cy,r,fl);defs+=s.defs;
   const sib=pos.filter(p=>p[1]===cy).length>1,lx=sib?cx+(cx<150?-.16:.16)*r:cx;
-  if(fl){if(o.labels!==false)lab+=`<g data-l="${i}">${label(cx,cy,r,nm(fl,L),sc(fl.color),sib?1.22:1.6,lx)}</g>`}
+  if(fl){if(o.labels!==false)lab+=`<g data-l="${i}" pointer-events="none">${label(cx,cy,r,nm(fl,L),sc(fl.color),sib?1.22:1.6,lx)}</g>`}
   else lab+=`<text x="${f(lx)}" y="${f(cy-r*.2)}" text-anchor="middle" dominant-baseline="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="600" font-size="${f(r*.55)}" fill="#B5AAA0">${i+1}</text>`;
   const ring=o.interactive&&i===o.cur?`<circle class="ring" cx="${cx}" cy="${f(cy-r*.3)}" r="${f(r*1.07)}" fill="none" stroke="#2B2420" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round"/>`:'';
   sco+=`<g data-i="${i}"${o.pop===i?' class="pop"':''}>${ring}${s.g}</g>`;
@@ -905,9 +905,10 @@ $('#countCh').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;cons
 function renderBuild(){
  st.scoops=st.scoops.map(id=>flv(id)?id:null);
  const m=model();
- $('#art').innerHTML=drawSVG(m,{interactive:true,cur:st.cur});
+ const showCur=st.scoops.includes(null)||st.pick;
+ $('#art').innerHTML=drawSVG(m,{interactive:true,cur:showCur?st.cur:-1});
  if(st.ev){const ev=st.ev;st.ev=null;runFx(ev)}
- $('#slots').innerHTML=m.scoops.map((fl,i)=>`<button class="slot${i===st.cur?' cur':''}" data-slot="${i}"><i style="${fl?`background:${sc(fl.color)};border:2px solid ${shade(sc(fl.color),-.3)}`:''}"></i>${i+1}. ${fl?esc(nm(fl)):esc(T('empty'))}</button>`).join('');
+ $('#slots').innerHTML=m.scoops.map((fl,i)=>`<button class="slot${showCur&&i===st.cur?' cur':''}" data-slot="${i}"><i style="${fl?`background:${sc(fl.color)};border:2px solid ${shade(sc(fl.color),-.3)}`:''}"></i>${i+1}. ${fl?esc(nm(fl)):esc(T('empty'))}</button>`).join('');
  document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
  if(st.tab==='fl'){
   const full=!st.scoops.includes(null);
@@ -922,12 +923,12 @@ function renderBuild(){
  $('#buildNext').disabled=st.scoops.includes(null);
  $('#clearBtn').hidden=!st.scoops.some(Boolean)&&!st.tops.length;
 }
-$('#art').onclick=e=>{const g=e.target.closest('[data-i]');if(!g)return;st.cur=+g.dataset.i;st.tab='fl';renderBuild()};
-$('#slots').onclick=e=>{const b=e.target.closest('[data-slot]');if(!b)return;st.cur=+b.dataset.slot;st.tab='fl';renderBuild()};
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;st.tab=b.dataset.tab;renderBuild()};
+$('#art').onclick=e=>{const g=e.target.closest('[data-i]');if(!g)return;st.cur=+g.dataset.i;st.pick=true;st.tab='fl';renderBuild()};
+$('#slots').onclick=e=>{const b=e.target.closest('[data-slot]');if(!b)return;st.cur=+b.dataset.slot;st.pick=true;st.tab='fl';renderBuild()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;st.tab=b.dataset.tab;if(st.tab==='tp')st.pick=false;renderBuild()};
 $('#bGrid').onclick=e=>{
  const fb=e.target.closest('[data-f]'),tb=e.target.closest('[data-tp]');
- if(fb){const fl=flv(fb.dataset.f);if(!fl||fl.soldOut)return;const was=!st.scoops.includes(null);st.scoops[st.cur]=fl.id;st.ev={pop:st.cur,celebrate:!was&&!st.scoops.includes(null)};
+ if(fb){const fl=flv(fb.dataset.f);if(!fl||fl.soldOut)return;const was=!st.scoops.includes(null);st.scoops[st.cur]=fl.id;st.pick=false;st.ev={pop:st.cur,celebrate:!was&&!st.scoops.includes(null)};
   const nx=st.scoops.findIndex((v,i)=>v===null&&i>st.cur),any=st.scoops.indexOf(null);
   if(nx>=0)st.cur=nx;else if(any>=0)st.cur=any;
   renderBuild()}
@@ -938,7 +939,7 @@ $('#randBtn').onclick=()=>{
  const sh=[...av].sort(()=>Math.random()-.5);
  st.scoops=st.scoops.map((_,i)=>sh[i%sh.length].id);
  const tops=S.toppings.filter(t=>t.on);st.tops=Math.random()<.6&&tops.length?[tops[Math.floor(Math.random()*tops.length)].id]:[];
- st.cur=0;const t0=st.tops.length?tpv(st.tops[0]):null;st.ev={popAll:true,tpop:t0&&t0.type,celebrate:true};renderBuild();
+ st.cur=0;st.pick=false;const t0=st.tops.length?tpv(st.tops[0]):null;st.ev={popAll:true,tpop:t0&&t0.type,celebrate:true};renderBuild();
 };
 $('#clearBtn').onclick=()=>{st.scoops=st.scoops.map(()=>null);st.tops=[];st.cur=0;renderBuild()};
 $('#buildNext').onclick=()=>{if(st.scoops.includes(null)){toast(T('need_all'));return}show('s-write')};
